@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student</title>
+</head>
+
+<body>
+    <h2 id="studentName"></h2>
+    <p>Grade: <span id="studentGrade"></span></p>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            // Paste your own configuration information here
+            apiKey: "AIzaSyBNIQHIMz_FPZ8HYjtExbl-Yl7nq-KLW8M",
+
+            authDomain: "studentdatabase-f71ed.firebaseapp.com",
+
+            projectId: "studentdatabase-f71ed",
+
+            storageBucket: "studentdatabase-f71ed.firebasestorage.app",
+
+            messagingSenderId: "335467581474",
+
+            appId: "1:335467581474:web:5aaa24f8ddb656f0e23a7b",
+
+            measurementId: "G-F59639XCKH"
+        };
+
+        // Connect to Firebase
+        firebase.initializeApp(firebaseConfig);
+
+        // Connect to Authentication and Firestore
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        auth.onAuthStateChanged(async function (user) {
+
+            if (user === null) {
+                window.location.href = "login(nov16).html";
+                return;
+            }
+
+            try {
+                const snapshot = await db.collection("Students")
+                    .doc(user.uid)
+                    .get();
+                console.table(snapshot);
+
+                if (snapshot.exists) {
+                    document.getElementById("studentName")
+                        .textContent = snapshot.data().name;
+
+                    document.getElementById("studentGrade")
+                        .textContent = snapshot.data().grade;
+                } else {
+                    console.log("Student record not found.");
+                }
+
+            } catch (error) {
+                console.error(error);
+            }
+        });
+    </script>
+</body>
+
+</html>
